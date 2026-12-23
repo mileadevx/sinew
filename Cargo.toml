@@ -64,4 +64,4 @@ tauri-build = { version = "2.1" }
 tauri-plugin-dialog = "2.0"
 tauri-plugin-updater = "2.0"
 walkdir = "2.5"
-zip = { version = "4.6", default-features = false, features = ["deflate-flate2"] }
+zip = { version = "9.0", default-features = false, features = ["deflate-flate2"] }
