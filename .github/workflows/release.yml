@@ -40,7 +40,7 @@ jobs:
   # Creates the draft release first so every platform job can attach to it.
   create-release:
     name: Create draft release
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ${{ vars.CI_LINUX_RUNNER || 'ubuntu-latest' }}
     outputs:
       release_id: ${{ steps.create.outputs.result }}
       tag_name: ${{ steps.resolve-tag.outputs.tag }}
@@ -91,10 +91,10 @@ jobs:
             tauri_args: "--target x86_64-pc-windows-msvc --config src-tauri/tauri.sidecars.conf.json"
           # Linux x64 bundles — .deb + AppImage.
           - name: linux-x64
-            os: self-hosted
+            os: ubuntu-22.04
             rust_targets: "x86_64-unknown-linux-gnu"
             tauri_args: "--target x86_64-unknown-linux-gnu --config src-tauri/tauri.sidecars.conf.json"
-    runs-on: ${{ matrix.platform.os }}
+    runs-on: ${{ matrix.platform.os == 'ubuntu-latest' && vars.CI_LINUX_RUNNER || matrix.platform.os == 'ubuntu-22.04' && vars.CI_LINUX_RUNNER && 'blacksmith-4vcpu-ubuntu-2204' || matrix.platform.os }}
     steps:
       - uses: actions/checkout@v4
 
@@ -115,7 +115,7 @@ jobs:
           workspaces: "src-tauri -> target"
 
       - name: Install Linux dependencies
-        if: matrix.platform.os == 'self-hosted'
+        if: matrix.platform.os == 'ubuntu-22.04'
         run: |
           sudo apt-get update
           sudo apt-get install -y \
@@ -241,7 +241,7 @@ jobs:
   finalize-release:
     name: Finalize release
     needs: [create-release, build-tauri]
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ${{ vars.CI_LINUX_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/github-script@v7
         with:
